@@ -33,8 +33,11 @@ export function readSettings(): AppSettings {
       ...value,
       completedLessonIds: Array.isArray(value.completedLessonIds) ? value.completedLessonIds.filter((id): id is string => typeof id === "string") : [],
       completedDiyIds: Array.isArray(value.completedDiyIds) ? value.completedDiyIds.filter((id): id is string => typeof id === "string") : [],
-      diyChecklists: typeof value.diyChecklists === "object" && value.diyChecklists !== null ? value.diyChecklists : {},
-      diyCosts: typeof value.diyCosts === "object" && value.diyCosts !== null
+      diyChecklists: typeof value.diyChecklists === "object" && value.diyChecklists !== null && !Array.isArray(value.diyChecklists)
+        ? Object.fromEntries(Object.entries(value.diyChecklists).flatMap(([id, steps]) =>
+          Array.isArray(steps) ? [[id, steps.filter((step): step is number => typeof step === "number" && Number.isInteger(step) && step >= 0)]] : []))
+        : {},
+      diyCosts: typeof value.diyCosts === "object" && value.diyCosts !== null && !Array.isArray(value.diyCosts)
         ? Object.fromEntries(Object.entries(value.diyCosts).filter((entry): entry is [string, number] => typeof entry[1] === "number" && Number.isFinite(entry[1]) && entry[1] >= 0))
         : {},
       units: value.units === "imperial" ? "imperial" : "metric",
@@ -62,5 +65,12 @@ export function isAppSettings(value: unknown): value is AppSettings {
     (candidate.units === "metric" || candidate.units === "imperial") &&
     (candidate.currency === "IDR" || candidate.currency === "USD" || candidate.currency === "EUR") &&
     Array.isArray(candidate.completedLessonIds) && Array.isArray(candidate.completedDiyIds) &&
-    typeof candidate.diyChecklists === "object" && candidate.diyChecklists !== null;
+    candidate.completedLessonIds.every((id) => typeof id === "string") &&
+    candidate.completedDiyIds.every((id) => typeof id === "string") &&
+    typeof candidate.diyChecklists === "object" && candidate.diyChecklists !== null && !Array.isArray(candidate.diyChecklists) &&
+    Object.entries(candidate.diyChecklists).every(([, steps]) => Array.isArray(steps) && steps.every((step) => Number.isInteger(step) && step >= 0)) &&
+    (candidate.diyCosts === undefined || (
+      typeof candidate.diyCosts === "object" && candidate.diyCosts !== null && !Array.isArray(candidate.diyCosts) &&
+      Object.values(candidate.diyCosts).every((cost) => Number.isFinite(cost) && cost >= 0)
+    ));
 }
