@@ -19,7 +19,7 @@ export default defineConfig({
       registerType: "autoUpdate",
       injectRegister: null,
       devOptions: { enabled: false },
-      includeAssets: ["favicon.ico", "icons/grow-school-192.png", "icons/grow-school-512.png", "images/hydroponic-garden.jpg"],
+      includeAssets: ["favicon.png", "icons/grow-school-192.png", "icons/grow-school-512.png", "images/hydroponic-garden.jpg"],
       manifest: {
         name: "Grow School | Hydroponics Learning App",
         short_name: "Grow School",
@@ -53,6 +53,14 @@ export default defineConfig({
     })],
   },
   tanstackStart: {
+    pages: [
+      { path: "/" },
+      { path: "/learn" },
+      { path: "/tools" },
+      { path: "/garden" },
+      { path: "/profile" },
+    ],
+    prerender: { enabled: true, autoStaticPathsDiscovery: false },
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this
     server: { entry: "server" },

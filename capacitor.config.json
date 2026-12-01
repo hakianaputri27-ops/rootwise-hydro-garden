@@ -1,0 +1,5 @@
+{
+  "appId": "com.growschool.hydroponics",
+  "appName": "Grow School",
+  "webDir": "dist/client"
+}
